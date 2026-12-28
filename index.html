@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Glasses Test</title>
+<meta name="description" content="A small page that checks display, input and text entry on smart glasses.">
+<meta name="application-name" content="Glasses Test">
+<meta name="mrbd-web-app-capable" content="yes">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#000;color:#fff;font:26px/1.35 system-ui,sans-serif}
+body{display:flex;flex-direction:column;gap:14px;padding:24px}
+h1{font-size:32px;margin:0}
+p{margin:0}
+#row{display:flex;gap:14px}
+button,input{font:inherit;color:#fff;background:#1d2430;border:2px solid #5b6a80;border-radius:16px;padding:12px 18px;min-height:64px}
+button{flex:1}
+input{width:100%}
+input::placeholder{color:#b4c0d0}
+:focus-visible{outline:4px solid #7fd4ff;outline-offset:3px}
+#out{flex:1;min-height:0;overflow-y:auto;background:#10151d;border-radius:16px;padding:14px 18px;white-space:pre-wrap;overflow-wrap:anywhere}
+#info{font-size:20px;color:#b4c0d0}
+</style>
+</head>
+<body>
+<h1>It works</h1>
+<div id="row">
+<button id="pinch">Pinch test</button>
+<button id="stream">Stream text</button>
+</div>
+<input id="text" type="text" aria-label="Dictation test" placeholder="Select to dictate" autocomplete="off">
+<div id="out" tabindex="0" role="log" aria-label="Results">Swipe to move. Pinch to select.</div>
+<p id="info"></p>
+<script>
+const $ = id => document.getElementById(id);
+const out = $('out');
+let count = 0, timer;
+// Nothing typed or dictated here is stored or sent anywhere.
+const show = text => { clearInterval(timer); out.textContent = text; out.scrollTop = 0; };
+$('pinch').onclick = () => show('Pinch received: ' + (++count));
+$('text').oninput = e => show('You said: ' + e.target.value);
+$('stream').onclick = () => {
+  show('');
+  const words = Array.from({length: 8}, (_, i) =>
+    'Line ' + (i + 1) + '. This sentence arrives a word at a time, the way a reply would.').join('\n').split(/(?<= |\n)/);
+  let i = 0;
+  timer = setInterval(() => {
+    out.textContent += words[i++];
+    out.scrollTop = out.scrollHeight;
+    if (i >= words.length) clearInterval(timer);
+  }, 60);
+};
+const info = () => { $('info').textContent = innerWidth + ' x ' + innerHeight + ', ' + (navigator.onLine ? 'online' : 'offline'); };
+addEventListener('resize', info); addEventListener('online', info); addEventListener('offline', info);
+info();
+$('pinch').focus();
+</script>
+</body>
+</html>
